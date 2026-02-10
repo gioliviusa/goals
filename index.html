@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoalFlow Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7ff;
+            color: var(--dark);
+            line-height: 1.5;
+            padding-bottom: 80px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0 16px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0 16px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .logo-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .date-display {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:active {
+            transform: translateY(2px);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: var(--border-radius);
+            margin: 16px 0;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 16px 8px;
+            font-weight: 500;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover, .btn:active {
+            background: var(--secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover, .btn-outline:active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #e11575;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Task/Goal Items */
+        .item-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-light);
+            transition: var(--transition);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item:hover {
+            background-color: rgba(67, 97, 238, 0.03);
+        }
+
+        .item-checkbox {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .item-meta {
+            font-size: 0.85rem;
+            color: var(--gray);
+            display: flex;
+            gap: 12px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-action-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .item-action-btn:hover {
+            background: var(--gray-light);
+            color: var(--dark);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--gray-light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary-light), var(--primary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .progress-pill {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--gray);
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(120px, 1fr));
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .planner-day {
+            background: #f8f9ff;
+            border: 1px solid var(--gray-light);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 140px;
+        }
+
+        .planner-day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .planner-day-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .planner-item {
+            background: white;
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 0.85rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 8px;
+        }
+
+        .planner-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .inline-note {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 14px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--gray-light);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Utility Classes */
+        .mt-2 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 16px; }
+        .text-center { text-align: center; }
+        .hidden { display: none; }
+
+        /* Responsive adjustments */
+        @media (min-width: 480px) {
+            .container {
+                max-width: 480px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div>
+                        GoalFlow
+                        <div class="date-display" id="currentDate">Monday, June 10, 2024</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-outline btn-small" id="exportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="rocksCompleted">0</div>
+                <div class="stat-label">Rocks Done</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="focusTime">0</div>
+                <div class="stat-label">Focus Time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="signalRatio">100%</div>
+                <div class="stat-label">Signal Ratio</div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <div class="tab active" data-tab="daily">Daily</div>
+            <div class="tab" data-tab="goals">Goals</div>
+            <div class="tab" data-tab="review">Review</div>
+        </div>
+
+        <!-- Daily Tab Content -->
+        <div id="daily-tab" class="tab-content active">
+            <!-- Today's Rocks -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Today's Rocks</h2>
+                    <button class="btn btn-small" id="addRockBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="rocksList">
+                    <!-- Rocks will be added here dynamically -->
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <p>No rocks for today yet.</p>
+                        <button class="btn mt-2" id="addFirstRockBtn">Add Your First Rock</button>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="rocksProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Progress</span>
+                        <span id="rocksProgressText">0/0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today Queue -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Today Queue</h2>
+                    <button class="btn btn-small" id="addQueueBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="todayQueueList">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-stream"></i>
+                        </div>
+                        <p>No queued items yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Planner -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Weekly Planner</h2>
+                    <button class="btn btn-small" id="addPlanBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="planner-grid" id="weeklyPlanGrid">
+                    <!-- Planner days injected here -->
+                </div>
+                <p class="inline-note mt-2">Drag in your priorities, keep it light, and review midweek.</p>
+            </div>
+
+            <!-- Focus Blocks -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Focus Blocks</h2>
+                    <button class="btn btn-small" id="addFocusBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="focusBlocksList">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <p>No focus blocks yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Noise Filter -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Noise Filter</h2>
+                    <button class="btn btn-outline btn-small" id="addNoiseBtn">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Today's Noise Sources</label>
+                    <textarea class="input-field textarea" id="noiseInput" placeholder="List distractions to avoid today (e.g., social media before noon, checking email constantly, multitasking...)"></textarea>
+                </div>
+                <div class="item-list" id="noiseList">
+                    <!-- Noise items will be added here -->
+                </div>
+            </div>
+
+            <!-- Focus Timer -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Focus Timer</h2>
+                    <button class="btn btn-outline btn-small" id="timerBtn">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                </div>
+                <div class="text-center">
+                    <div class="stat-value" id="timerDisplay">25:00</div>
+                    <div class="stat-label" id="timerStatus">Ready for focused work</div>
+                    <div class="mt-2">
+                        <button class="btn btn-small" id="pomodoroBtn">Pomodoro (25 min)</button>
+                        <button class="btn btn-outline btn-small" id="shortBreakBtn">Short Break (5 min)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab Content -->
+        <div id="goals-tab" class="tab-content">
+            <!-- SMART Goal -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">SMART Goal</h2>
+                    <button class="btn btn-small" id="editGoalBtn">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                </div>
+                <div id="smartGoalDisplay">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <p>No SMART goal set yet.</p>
+                        <button class="btn mt-2" id="setGoalBtn">Set Your Goal</button>
+                    </div>
+                </div>
+                <div class="progress-container mt-2">
+                    <div class="progress-summary">
+                        <span>Goal Progress</span>
+                        <span class="progress-pill" id="goalProgressText">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="goalProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestones -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Milestones</h2>
+                    <button class="btn btn-small" id="addMilestoneBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="milestonesList">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <p>No milestones yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Tasks</h2>
+                    <button class="btn btn-small" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="tasksList">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-list-check"></i>
+                        </div>
+                        <p>No tasks yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Targets -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Weekly Targets</h2>
+                    <button class="btn btn-small" id="addTargetBtn">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div class="item-list" id="targetsList">
+                    <!-- Targets will be added here -->
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <p>No weekly targets yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Tab Content -->
+        <div id="review-tab" class="tab-content">
+            <!-- Weekly Review -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Weekly Review</h2>
+                    <button class="btn btn-small" id="newReviewBtn">
+                        <i class="fas fa-plus"></i> New
+                    </button>
+                </div>
+                <div id="reviewContent">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <p>No weekly review yet.</p>
+                        <button class="btn mt-2" id="startReviewBtn">Start Weekly Review</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Signal vs Noise Analysis -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Signal vs Noise Analysis</h2>
+                </div>
+                <div class="progress-container mb-2">
+                    <div class="progress-text">
+                        <span>This Week's Signal Ratio</span>
+                        <span id="weeklySignalRatio">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="signalRatioBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">What worked well this week?</label>
+                    <textarea class="input-field textarea" id="workedWellInput" placeholder="Note down what helped you stay focused and productive..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">What to improve next week?</label>
+                    <textarea class="input-field textarea" id="improveInput" placeholder="Identify noise sources to eliminate next week..."></textarea>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-tab="daily">
+            <i class="fas fa-home nav-icon"></i>
+            <span>Daily</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="goals">
+            <i class="fas fa-bullseye nav-icon"></i>
+            <span>Goals</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="review">
+            <i class="fas fa-chart-bar nav-icon"></i>
+            <span>Review</span>
+        </a>
+        <a href="#" class="nav-item" id="settingsBtn">
+            <i class="fas fa-cog nav-icon"></i>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <!-- Add Rock Modal -->
+    <div class="modal" id="rockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Daily Rock</h2>
+                <button class="modal-close" id="closeRockModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Rock Description</label>
+                    <input type="text" class="input-field" id="rockInput" placeholder="What's your most important task for today?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Priority</label>
+                    <select class="input-field" id="rockPriority">
+                        <option value="high">High Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+                <button class="btn" id="saveRockBtn">Add Rock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div class="modal" id="goalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Set SMART Goal</h2>
+                <button class="modal-close" id="closeGoalModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Specific</label>
+                    <input type="text" class="input-field" id="goalSpecific" placeholder="What exactly do you want to achieve?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Measurable</label>
+                    <input type="text" class="input-field" id="goalMeasurable" placeholder="How will you measure success?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Actionable</label>
+                    <input type="text" class="input-field" id="goalActionable" placeholder="What specific actions will you take?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Relevant</label>
+                    <input type="text" class="input-field" id="goalRelevant" placeholder="Why does this matter?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Time-bound</label>
+                    <input type="text" class="input-field" id="goalTimebound" placeholder="By when will you achieve this?">
+                </div>
+                <button class="btn" id="saveGoalBtn">Save Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Settings</h2>
+                <button class="modal-close" id="closeSettingsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Pomodoro Timer Duration (minutes)</label>
+                    <input type="number" class="input-field" id="pomodoroDuration" value="25" min="5" max="60">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Short Break Duration (minutes)</label>
+                    <input type="number" class="input-field" id="breakDuration" value="5" min="1" max="30">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Daily Rocks Target</label>
+                    <input type="number" class="input-field" id="rocksTarget" value="3" min="1" max="10">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">
+                        <input type="checkbox" id="notificationsToggle" checked> Enable Notifications
+                    </label>
+                </div>
+                <div class="input-group">
+                    <button class="btn btn-danger" id="resetDataBtn">Reset All Data</button>
+                </div>
+                <button class="btn" id="saveSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestone Modal -->
+    <div class="modal" id="milestoneModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Milestone</h2>
+                <button class="modal-close" id="closeMilestoneModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Milestone Title</label>
+                    <input type="text" class="input-field" id="milestoneTitle" placeholder="What milestone marks real progress?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Weight (%)</label>
+                    <input type="number" class="input-field" id="milestoneWeight" value="25" min="1" max="100">
+                </div>
+                <button class="btn" id="saveMilestoneBtn">Add Milestone</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Task</h2>
+                <button class="modal-close" id="closeTaskModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Task Title</label>
+                    <input type="text" class="input-field" id="taskTitle" placeholder="What needs to get done?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Milestone</label>
+                    <select class="input-field" id="taskMilestone"></select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Weight (%)</label>
+                    <input type="number" class="input-field" id="taskWeight" value="10" min="1" max="100">
+                </div>
+                <button class="btn" id="saveTaskBtn">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Plan Modal -->
+    <div class="modal" id="planModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Weekly Plan Item</h2>
+                <button class="modal-close" id="closePlanModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Plan Item</label>
+                    <input type="text" class="input-field" id="planTitle" placeholder="What will you tackle?">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Day</label>
+                    <select class="input-field" id="planDay"></select>
+                </div>
+                <button class="btn" id="savePlanBtn">Add Plan Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Focus Block Modal -->
+    <div class="modal" id="focusModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Focus Block</h2>
+                <button class="modal-close" id="closeFocusModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Block Label</label>
+                    <input type="text" class="input-field" id="focusLabel" placeholder="Deep work, planning, review...">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Start Time</label>
+                    <input type="time" class="input-field" id="focusStart">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">End Time</label>
+                    <input type="time" class="input-field" id="focusEnd">
+                </div>
+                <button class="btn" id="saveFocusBtn">Add Block</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today Queue Modal -->
+    <div class="modal" id="queueModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title">Add Today Queue Item</h2>
+                <button class="modal-close" id="closeQueueModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Queue Item</label>
+                    <input type="text" class="input-field" id="queueTitle" placeholder="What needs your focus today?">
+                </div>
+                <button class="btn" id="saveQueueBtn">Add to Queue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let state = {
+            rocks: [],
+            goals: [],
+            targets: [],
+            milestones: [],
+            tasks: [],
+            todayQueue: [],
+            weeklyPlan: [],
+            focusBlocks: [],
+            reviews: [],
+            settings: {
+                pomodoroDuration: 25,
+                breakDuration: 5,
+                rocksTarget: 3,
+                notifications: true
+            },
+            timer: {
+                active: false,
+                timeLeft: 25 * 60,
+                totalTime: 25 * 60,
+                mode: 'pomodoro' // 'pomodoro' or 'break'
+            }
+        };
+
+        // DOM Elements
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const navItems = document.querySelectorAll('.nav-item');
+        const rocksList = document.getElementById('rocksList');
+        const rocksCompletedEl = document.getElementById('rocksCompleted');
+        const rocksProgress = document.getElementById('rocksProgress');
+        const rocksProgressText = document.getElementById('rocksProgressText');
+        const signalRatioEl = document.getElementById('signalRatio');
+        const focusTimeEl = document.getElementById('focusTime');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const timerBtn = document.getElementById('timerBtn');
+        const pomodoroBtn = document.getElementById('pomodoroBtn');
+        const shortBreakBtn = document.getElementById('shortBreakBtn');
+        const todayQueueList = document.getElementById('todayQueueList');
+        const weeklyPlanGrid = document.getElementById('weeklyPlanGrid');
+        const focusBlocksList = document.getElementById('focusBlocksList');
+
+        // Modals
+        const rockModal = document.getElementById('rockModal');
+        const goalModal = document.getElementById('goalModal');
+        const settingsModal = document.getElementById('settingsModal');
+        const milestoneModal = document.getElementById('milestoneModal');
+        const taskModal = document.getElementById('taskModal');
+        const planModal = document.getElementById('planModal');
+        const focusModal = document.getElementById('focusModal');
+        const queueModal = document.getElementById('queueModal');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+
+            // Load saved data
+            loadData();
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Update display
+            updateDisplay();
+        });
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // Bottom nav switching
+            navItems.forEach(item => {
+                if (item.dataset.tab) {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        switchTab(item.dataset.tab);
+                    });
+                }
+            });
+
+            // Rock-related
+            document.getElementById('addRockBtn').addEventListener('click', () => openModal(rockModal));
+            document.getElementById('addFirstRockBtn').addEventListener('click', () => openModal(rockModal));
+            document.getElementById('saveRockBtn').addEventListener('click', saveRock);
+            document.getElementById('closeRockModal').addEventListener('click', () => closeModal(rockModal));
+
+            // Goal-related
+            document.getElementById('setGoalBtn').addEventListener('click', () => openModal(goalModal));
+            document.getElementById('editGoalBtn').addEventListener('click', () => openModal(goalModal));
+            document.getElementById('saveGoalBtn').addEventListener('click', saveGoal);
+            document.getElementById('closeGoalModal').addEventListener('click', () => closeModal(goalModal));
+
+            // Milestones and tasks
+            document.getElementById('addMilestoneBtn').addEventListener('click', () => openModal(milestoneModal));
+            document.getElementById('closeMilestoneModal').addEventListener('click', () => closeModal(milestoneModal));
+            document.getElementById('saveMilestoneBtn').addEventListener('click', saveMilestone);
+            document.getElementById('addTaskBtn').addEventListener('click', () => openModal(taskModal));
+            document.getElementById('closeTaskModal').addEventListener('click', () => closeModal(taskModal));
+            document.getElementById('saveTaskBtn').addEventListener('click', saveTask);
+
+            // Planning
+            document.getElementById('addQueueBtn').addEventListener('click', () => openModal(queueModal));
+            document.getElementById('addPlanBtn').addEventListener('click', () => openModal(planModal));
+            document.getElementById('closePlanModal').addEventListener('click', () => closeModal(planModal));
+            document.getElementById('savePlanBtn').addEventListener('click', saveWeeklyPlanItem);
+            document.getElementById('addFocusBtn').addEventListener('click', () => openModal(focusModal));
+            document.getElementById('closeFocusModal').addEventListener('click', () => closeModal(focusModal));
+            document.getElementById('saveFocusBtn').addEventListener('click', saveFocusBlock);
+            document.getElementById('closeQueueModal').addEventListener('click', () => closeModal(queueModal));
+            document.getElementById('saveQueueBtn').addEventListener('click', saveQueueItem);
+
+            // Timer-related
+            timerBtn.addEventListener('click', toggleTimer);
+            pomodoroBtn.addEventListener('click', () => setTimerMode('pomodoro'));
+            shortBreakBtn.addEventListener('click', () => setTimerMode('break'));
+
+            // Settings
+            document.getElementById('settingsBtn').addEventListener('click', () => openModal(settingsModal));
+            document.getElementById('closeSettingsModal').addEventListener('click', () => closeModal(settingsModal));
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+            document.getElementById('resetDataBtn').addEventListener('click', resetData);
+
+            // Export
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+
+            // Noise input
+            document.getElementById('noiseInput').addEventListener('input', function() {
+                saveNoiseData();
+            });
+
+            // Review inputs
+            document.getElementById('workedWellInput').addEventListener('input', saveReviewData);
+            document.getElementById('improveInput').addEventListener('input', saveReviewData);
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Update tabs
+            tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+
+            // Update tab content
+            tabContents.forEach(content => {
+                content.classList.toggle('active', content.id === `${tabName}-tab`);
+            });
+
+            // Update bottom nav
+            navItems.forEach(item => {
+                if (item.dataset.tab) {
+                    item.classList.toggle('active', item.dataset.tab === tabName);
+                }
+            });
+        }
+
+        // Modal Functions
+        function openModal(modal) {
+            modal.classList.add('active');
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove('active');
+        }
+
+        function getActiveGoalId() {
+            return state.goals[0]?.id || null;
+        }
+
+        function getWeekStart(date) {
+            const copy = new Date(date);
+            const day = copy.getDay();
+            const diff = (day === 0 ? -6 : 1) - day;
+            copy.setDate(copy.getDate() + diff);
+            copy.setHours(0, 0, 0, 0);
+            return copy;
+        }
+
+        function formatDateKey(date) {
+            return date.toISOString().slice(0, 10);
+        }
+
+        function getWeekDays() {
+            const start = getWeekStart(new Date());
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(start);
+                day.setDate(start.getDate() + i);
+                days.push({
+                    date: day,
+                    key: formatDateKey(day),
+                    label: day.toLocaleDateString('en-US', { weekday: 'short' }),
+                    number: day.getDate()
+                });
+            }
+            return days;
+        }
+
+        // Rock Functions
+        function saveRock() {
+            const rockInput = document.getElementById('rockInput');
+            const priority = document.getElementById('rockPriority').value;
+            
+            if (rockInput.value.trim() === '') return;
+            
+            const rock = {
+                id: Date.now(),
+                text: rockInput.value.trim(),
+                priority: priority,
+                completed: false,
+                date: new Date().toDateString()
+            };
+            
+            state.rocks.push(rock);
+            rockInput.value = '';
+            
+            closeModal(rockModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function toggleRockComplete(id) {
+            const rock = state.rocks.find(r => r.id === id);
+            if (rock) {
+                rock.completed = !rock.completed;
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function deleteRock(id) {
+            state.rocks = state.rocks.filter(r => r.id !== id);
+            saveData();
+            updateDisplay();
+        }
+
+        // Goal Functions
+        function saveGoal() {
+            const specific = document.getElementById('goalSpecific').value;
+            const measurable = document.getElementById('goalMeasurable').value;
+            const actionable = document.getElementById('goalActionable').value;
+            const relevant = document.getElementById('goalRelevant').value;
+            const timebound = document.getElementById('goalTimebound').value;
+            
+            if (!specific.trim()) return;
+            
+            state.goals = [{
+                id: Date.now(),
+                specific,
+                measurable,
+                actionable,
+                relevant,
+                timebound,
+                date: new Date().toDateString()
+            }];
+            
+            closeModal(goalModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function saveMilestone() {
+            const title = document.getElementById('milestoneTitle').value.trim();
+            const weight = parseInt(document.getElementById('milestoneWeight').value, 10);
+            const goalId = getActiveGoalId();
+
+            if (!goalId) {
+                alert('Set a SMART goal before adding milestones.');
+                return;
+            }
+            if (!title || !weight) return;
+
+            state.milestones.push({
+                id: Date.now(),
+                goalId,
+                title,
+                weight,
+                completed: false,
+                date: new Date().toDateString()
+            });
+
+            document.getElementById('milestoneTitle').value = '';
+            document.getElementById('milestoneWeight').value = 25;
+            closeModal(milestoneModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function toggleMilestoneComplete(id) {
+            const milestone = state.milestones.find(item => item.id === id);
+            if (milestone) {
+                const tasks = state.tasks.filter(task => task.milestoneId === id);
+                if (tasks.length) {
+                    const shouldComplete = tasks.some(task => !task.completed);
+                    tasks.forEach(task => {
+                        task.completed = shouldComplete;
+                    });
+                } else {
+                    milestone.completed = !milestone.completed;
+                }
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function deleteMilestone(id) {
+            state.milestones = state.milestones.filter(item => item.id !== id);
+            state.tasks = state.tasks.filter(task => task.milestoneId !== id);
+            saveData();
+            updateDisplay();
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const milestoneId = parseInt(document.getElementById('taskMilestone').value, 10);
+            const weight = parseInt(document.getElementById('taskWeight').value, 10);
+
+            if (!title || !milestoneId || !weight) return;
+
+            state.tasks.push({
+                id: Date.now(),
+                milestoneId,
+                title,
+                weight,
+                completed: false,
+                date: new Date().toDateString()
+            });
+
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskWeight').value = 10;
+            closeModal(taskModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function toggleTaskComplete(id) {
+            const task = state.tasks.find(item => item.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(item => item.id !== id);
+            saveData();
+            updateDisplay();
+        }
+
+        function saveWeeklyPlanItem() {
+            const title = document.getElementById('planTitle').value.trim();
+            const dateKey = document.getElementById('planDay').value;
+
+            if (!title || !dateKey) return;
+
+            state.weeklyPlan.push({
+                id: Date.now(),
+                title,
+                dateKey
+            });
+
+            document.getElementById('planTitle').value = '';
+            closeModal(planModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function saveQueueItem() {
+            const title = document.getElementById('queueTitle').value.trim();
+            if (!title) return;
+
+            state.todayQueue.push({
+                id: Date.now(),
+                title,
+                completed: false
+            });
+
+            document.getElementById('queueTitle').value = '';
+            closeModal(queueModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function deleteWeeklyPlanItem(id) {
+            state.weeklyPlan = state.weeklyPlan.filter(item => item.id !== id);
+            saveData();
+            updateDisplay();
+        }
+
+        function saveFocusBlock() {
+            const label = document.getElementById('focusLabel').value.trim();
+            const start = document.getElementById('focusStart').value;
+            const end = document.getElementById('focusEnd').value;
+
+            if (!label || !start || !end) return;
+
+            state.focusBlocks.push({
+                id: Date.now(),
+                label,
+                start,
+                end
+            });
+
+            document.getElementById('focusLabel').value = '';
+            document.getElementById('focusStart').value = '';
+            document.getElementById('focusEnd').value = '';
+            closeModal(focusModal);
+            saveData();
+            updateDisplay();
+        }
+
+        function deleteFocusBlock(id) {
+            state.focusBlocks = state.focusBlocks.filter(item => item.id !== id);
+            saveData();
+            updateDisplay();
+        }
+
+        // Timer Functions
+        let timerInterval = null;
+
+        function toggleTimer() {
+            if (state.timer.active) {
+                stopTimer();
+                timerBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                timerBtn.classList.remove('btn-danger');
+                timerBtn.classList.add('btn-outline');
+            } else {
+                startTimer();
+                timerBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                timerBtn.classList.remove('btn-outline');
+                timerBtn.classList.add('btn-danger');
+            }
+        }
+
+        function startTimer() {
+            state.timer.active = true;
+            timerInterval = setInterval(() => {
+                state.timer.timeLeft--;
+                updateTimerDisplay();
+                
+                if (state.timer.timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    state.timer.active = false;
+                    timerBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                    timerBtn.classList.remove('btn-danger');
+                    timerBtn.classList.add('btn-outline');
+                    
+                    // Update focus time in state
+                    if (state.timer.mode === 'pomodoro') {
+                        const currentFocus = parseInt(focusTimeEl.textContent) || 0;
+                        focusTimeEl.textContent = currentFocus + 1;
+                        
+                        // Save to localStorage
+                        const today = new Date().toDateString();
+                        const focusData = JSON.parse(localStorage.getItem('focusData') || '{}');
+                        focusData[today] = (focusData[today] || 0) + 1;
+                        localStorage.setItem('focusData', JSON.stringify(focusData));
+                    }
+                    
+                    // Show notification if enabled
+                    if (state.settings.notifications) {
+                        const message = state.timer.mode === 'pomodoro' 
+                            ? 'Pomodoro session complete! Take a break.' 
+                            : 'Break time is over! Ready for next session.';
+                        alert(message);
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            state.timer.active = false;
+            clearInterval(timerInterval);
+        }
+
+        function setTimerMode(mode) {
+            stopTimer();
+            
+            if (mode === 'pomodoro') {
+                state.timer.mode = 'pomodoro';
+                state.timer.totalTime = state.settings.pomodoroDuration * 60;
+                state.timer.timeLeft = state.timer.totalTime;
+                timerStatus.textContent = 'Ready for focused work';
+                timerBtn.classList.remove('btn-danger');
+                timerBtn.classList.add('btn-outline');
+            } else {
+                state.timer.mode = 'break';
+                state.timer.totalTime = state.settings.breakDuration * 60;
+                state.timer.timeLeft = state.timer.totalTime;
+                timerStatus.textContent = 'Time for a short break';
+                timerBtn.classList.remove('btn-danger');
+                timerBtn.classList.add('btn-outline');
+            }
+            
+            timerBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(state.timer.timeLeft / 60);
+            const seconds = state.timer.timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Settings Functions
+        function saveSettings() {
+            state.settings.pomodoroDuration = parseInt(document.getElementById('pomodoroDuration').value);
+            state.settings.breakDuration = parseInt(document.getElementById('breakDuration').value);
+            state.settings.rocksTarget = parseInt(document.getElementById('rocksTarget').value);
+            state.settings.notifications = document.getElementById('notificationsToggle').checked;
+            
+            // Update timer if needed
+            if (state.timer.mode === 'pomodoro') {
+                state.timer.totalTime = state.settings.pomodoroDuration * 60;
+                if (!state.timer.active) {
+                    state.timer.timeLeft = state.timer.totalTime;
+                }
+            } else {
+                state.timer.totalTime = state.settings.breakDuration * 60;
+                if (!state.timer.active) {
+                    state.timer.timeLeft = state.timer.totalTime;
+                }
+            }
+            
+            updateTimerDisplay();
+            closeModal(settingsModal);
+            saveData();
+        }
+
+        // Data Persistence
+        function saveData() {
+            localStorage.setItem('goalflow-state', JSON.stringify(state));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('goalflow-state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = {
+                    rocks: parsed.rocks || [],
+                    goals: parsed.goals || [],
+                    targets: parsed.targets || [],
+                    milestones: parsed.milestones || [],
+                    tasks: parsed.tasks || [],
+                    todayQueue: parsed.todayQueue || [],
+                    weeklyPlan: parsed.weeklyPlan || [],
+                    focusBlocks: parsed.focusBlocks || [],
+                    reviews: parsed.reviews || [],
+                    settings: {
+                        pomodoroDuration: parsed.settings?.pomodoroDuration ?? 25,
+                        breakDuration: parsed.settings?.breakDuration ?? 5,
+                        rocksTarget: parsed.settings?.rocksTarget ?? 3,
+                        notifications: parsed.settings?.notifications ?? true
+                    },
+                    timer: parsed.timer || {
+                        active: false,
+                        timeLeft: 25 * 60,
+                        totalTime: 25 * 60,
+                        mode: 'pomodoro'
+                    }
+                };
+                
+                // Update timer display
+                updateTimerDisplay();
+                
+                // Update settings inputs
+                document.getElementById('pomodoroDuration').value = state.settings.pomodoroDuration;
+                document.getElementById('breakDuration').value = state.settings.breakDuration;
+                document.getElementById('rocksTarget').value = state.settings.rocksTarget;
+                document.getElementById('notificationsToggle').checked = state.settings.notifications;
+                
+                // Load noise data
+                const noiseData = localStorage.getItem('goalflow-noise');
+                if (noiseData) {
+                    document.getElementById('noiseInput').value = noiseData;
+                }
+                
+                // Load review data
+                const reviewData = JSON.parse(localStorage.getItem('goalflow-review') || '{}');
+                document.getElementById('workedWellInput').value = reviewData.workedWell || '';
+                document.getElementById('improveInput').value = reviewData.improve || '';
+                
+                // Load focus time
+                const today = new Date().toDateString();
+                const focusData = JSON.parse(localStorage.getItem('focusData') || '{}');
+                focusTimeEl.textContent = focusData[today] || 0;
+            }
+        }
+
+        function saveNoiseData() {
+            localStorage.setItem('goalflow-noise', document.getElementById('noiseInput').value);
+        }
+
+        function saveReviewData() {
+            const reviewData = {
+                workedWell: document.getElementById('workedWellInput').value,
+                improve: document.getElementById('improveInput').value,
+                date: new Date().toDateString()
+            };
+            localStorage.setItem('goalflow-review', JSON.stringify(reviewData));
+        }
+
+        function resetData() {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                localStorage.clear();
+                state = {
+                    rocks: [],
+                    goals: [],
+                    targets: [],
+                    milestones: [],
+                    tasks: [],
+                    todayQueue: [],
+                    weeklyPlan: [],
+                    focusBlocks: [],
+                    reviews: [],
+                    settings: {
+                        pomodoroDuration: 25,
+                        breakDuration: 5,
+                        rocksTarget: 3,
+                        notifications: true
+                    },
+                    timer: {
+                        active: false,
+                        timeLeft: 25 * 60,
+                        totalTime: 25 * 60,
+                        mode: 'pomodoro'
+                    }
+                };
+                
+                document.getElementById('noiseInput').value = '';
+                document.getElementById('workedWellInput').value = '';
+                document.getElementById('improveInput').value = '';
+                
+                updateDisplay();
+                closeModal(settingsModal);
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `goalflow-data-${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            alert('Data exported successfully!');
+        }
+
+        // Update Display
+        function updateDisplay() {
+            updateRocksDisplay();
+            updateGoalsDisplay();
+            updateSignalRatio();
+            updateTodayQueueDisplay();
+            updateWeeklyPlanDisplay();
+            updateFocusBlocksDisplay();
+        }
+
+        function updateRocksDisplay() {
+            const today = new Date().toDateString();
+            const todayRocks = state.rocks.filter(rock => rock.date === today);
+            
+            rocksCompletedEl.textContent = todayRocks.filter(rock => rock.completed).length;
+            
+            // Update progress
+            const completedRocks = todayRocks.filter(rock => rock.completed).length;
+            const totalRocks = todayRocks.length;
+            const targetRocks = state.settings.rocksTarget;
+            
+            let progressPercent = 0;
+            if (totalRocks > 0) {
+                progressPercent = Math.min(100, (completedRocks / totalRocks) * 100);
+            }
+            
+            rocksProgress.style.width = `${progressPercent}%`;
+            rocksProgressText.textContent = `${completedRocks}/${totalRocks}`;
+            
+            // Update rocks list
+            if (todayRocks.length === 0) {
+                rocksList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <p>No rocks for today yet.</p>
+                        <button class="btn mt-2" id="addFirstRockBtn">Add Your First Rock</button>
+                    </div>
+                `;
+                document.getElementById('addFirstRockBtn').addEventListener('click', () => openModal(rockModal));
+            } else {
+                rocksList.innerHTML = todayRocks.map(rock => `
+                    <div class="item">
+                        <input type="checkbox" class="item-checkbox" ${rock.completed ? 'checked' : ''} 
+                               onchange="toggleRockComplete(${rock.id})">
+                        <div class="item-content">
+                            <div class="item-title ${rock.completed ? 'text-muted' : ''}" 
+                                 style="${rock.completed ? 'text-decoration: line-through; opacity: 0.7;' : ''}">
+                                ${rock.text}
+                            </div>
+                            <div class="item-meta">
+                                <span><i class="fas fa-flag" style="color: ${rock.priority === 'high' ? '#f72585' : rock.priority === 'medium' ? '#f8961e' : '#4cc9f0'}"></i> ${rock.priority}</span>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="item-action-btn" onclick="deleteRock(${rock.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateGoalsDisplay() {
+            const smartGoalDisplay = document.getElementById('smartGoalDisplay');
+            const targetsList = document.getElementById('targetsList');
+            const milestonesList = document.getElementById('milestonesList');
+            const tasksList = document.getElementById('tasksList');
+            const goalProgress = document.getElementById('goalProgress');
+            const goalProgressText = document.getElementById('goalProgressText');
+            const goalId = getActiveGoalId();
+            
+            // Update SMART goal display
+            if (state.goals.length === 0) {
+                smartGoalDisplay.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <p>No SMART goal set yet.</p>
+                        <button class="btn mt-2" id="setGoalBtn">Set Your Goal</button>
+                    </div>
+                `;
+                document.getElementById('setGoalBtn').addEventListener('click', () => openModal(goalModal));
+            } else {
+                const goal = state.goals[0];
+                smartGoalDisplay.innerHTML = `
+                    <div class="input-group">
+                        <label class="input-label">Specific</label>
+                        <div class="input-field" style="background-color: #f8f9fa; border: none;">${goal.specific}</div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Measurable</label>
+                        <div class="input-field" style="background-color: #f8f9fa; border: none;">${goal.measurable}</div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Actionable</label>
+                        <div class="input-field" style="background-color: #f8f9fa; border: none;">${goal.actionable}</div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Relevant</label>
+                        <div class="input-field" style="background-color: #f8f9fa; border: none;">${goal.relevant}</div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Time-bound</label>
+                        <div class="input-field" style="background-color: #f8f9fa; border: none;">${goal.timebound}</div>
+                    </div>
+                `;
+            }
+
+            const goalMilestones = state.milestones.filter(item => item.goalId === goalId);
+            if (goalMilestones.length === 0) {
+                milestonesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <p>No milestones yet.</p>
+                    </div>
+                `;
+            } else {
+                milestonesList.innerHTML = goalMilestones.map(item => {
+                    const progress = getMilestoneProgress(item.id);
+                    return `
+                        <div class="item">
+                            <input type="checkbox" class="item-checkbox" ${progress === 100 ? 'checked' : ''}
+                                   onchange="toggleMilestoneComplete(${item.id})">
+                            <div class="item-content">
+                                <div class="item-title">${item.title}</div>
+                                <div class="item-meta">
+                                    <span>${item.weight}% weight</span>
+                                    <span>${progress}% complete</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${progress}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteMilestone(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const goalTasks = state.tasks.filter(task => goalMilestones.some(ms => ms.id === task.milestoneId));
+            if (goalTasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-list-check"></i>
+                        </div>
+                        <p>No tasks yet.</p>
+                    </div>
+                `;
+            } else {
+                tasksList.innerHTML = goalTasks.map(task => {
+                    const milestone = goalMilestones.find(item => item.id === task.milestoneId);
+                    return `
+                        <div class="item">
+                            <input type="checkbox" class="item-checkbox" ${task.completed ? 'checked' : ''}
+                                   onchange="toggleTaskComplete(${task.id})">
+                            <div class="item-content">
+                                <div class="item-title ${task.completed ? 'text-muted' : ''}"
+                                     style="${task.completed ? 'text-decoration: line-through; opacity: 0.7;' : ''}">
+                                    ${task.title}
+                                </div>
+                                <div class="item-meta">
+                                    <span>${task.weight}% weight</span>
+                                    <span>${milestone ? milestone.title : 'Milestone'}</span>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteTask(${task.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const goalProgressValue = calculateGoalProgress(goalMilestones);
+            goalProgress.style.width = `${goalProgressValue}%`;
+            goalProgressText.textContent = `${goalProgressValue}%`;
+
+            updateTaskMilestoneOptions(goalMilestones);
+            
+            // Update targets list
+            if (state.targets.length === 0) {
+                targetsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <p>No weekly targets yet.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function getMilestoneProgress(milestoneId) {
+            const milestone = state.milestones.find(item => item.id === milestoneId);
+            if (!milestone) return 0;
+
+            const tasks = state.tasks.filter(task => task.milestoneId === milestoneId);
+            if (tasks.length === 0) {
+                return milestone.completed ? 100 : 0;
+            }
+
+            const totalWeight = tasks.reduce((sum, task) => sum + task.weight, 0) || 1;
+            const completedWeight = tasks.filter(task => task.completed)
+                .reduce((sum, task) => sum + task.weight, 0);
+
+            return Math.round((completedWeight / totalWeight) * 100);
+        }
+
+        function calculateGoalProgress(goalMilestones) {
+            if (!goalMilestones.length) return 0;
+            const totalWeight = goalMilestones.reduce((sum, item) => sum + item.weight, 0) || 1;
+            const weightedProgress = goalMilestones.reduce((sum, item) => {
+                const milestoneProgress = getMilestoneProgress(item.id);
+                return sum + (milestoneProgress * item.weight);
+            }, 0);
+            return Math.round(weightedProgress / totalWeight);
+        }
+
+        function updateTaskMilestoneOptions(goalMilestones) {
+            const select = document.getElementById('taskMilestone');
+            if (!select) return;
+
+            if (goalMilestones.length === 0) {
+                select.innerHTML = '<option value="">Add a milestone first</option>';
+                return;
+            }
+
+            select.innerHTML = goalMilestones
+                .map(item => `<option value="${item.id}">${item.title}</option>`)
+                .join('');
+        }
+
+        function updateTodayQueueDisplay() {
+            if (state.todayQueue.length === 0) {
+                todayQueueList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-stream"></i>
+                        </div>
+                        <p>No queued items yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            todayQueueList.innerHTML = state.todayQueue.map(item => `
+                <div class="item" draggable="true" data-queue-id="${item.id}">
+                    <button class="item-action-btn drag-handle" aria-label="Drag to reorder">
+                        <i class="fas fa-grip-vertical"></i>
+                    </button>
+                    <input type="checkbox" class="item-checkbox" ${item.completed ? 'checked' : ''}
+                           onchange="toggleQueueItem(${item.id})">
+                    <div class="item-content">
+                        <div class="item-title ${item.completed ? 'text-muted' : ''}"
+                             style="${item.completed ? 'text-decoration: line-through; opacity: 0.7;' : ''}">
+                            ${item.title}
+                        </div>
+                        <div class="item-meta">
+                            <span>Today queue</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="item-action-btn" onclick="deleteQueueItem(${item.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            todayQueueList.querySelectorAll('.item').forEach(item => {
+                item.addEventListener('dragstart', handleQueueDragStart);
+                item.addEventListener('dragover', handleQueueDragOver);
+                item.addEventListener('drop', handleQueueDrop);
+            });
+        }
+
+        function handleQueueDragStart(event) {
+            event.dataTransfer.setData('text/plain', event.currentTarget.dataset.queueId);
+        }
+
+        function handleQueueDragOver(event) {
+            event.preventDefault();
+        }
+
+        function handleQueueDrop(event) {
+            event.preventDefault();
+            const draggedId = parseInt(event.dataTransfer.getData('text/plain'), 10);
+            const targetId = parseInt(event.currentTarget.dataset.queueId, 10);
+            if (!draggedId || !targetId || draggedId === targetId) return;
+
+            const draggedIndex = state.todayQueue.findIndex(item => item.id === draggedId);
+            const targetIndex = state.todayQueue.findIndex(item => item.id === targetId);
+            if (draggedIndex === -1 || targetIndex === -1) return;
+
+            const [draggedItem] = state.todayQueue.splice(draggedIndex, 1);
+            state.todayQueue.splice(targetIndex, 0, draggedItem);
+            saveData();
+            updateTodayQueueDisplay();
+        }
+
+        function updateWeeklyPlanDisplay() {
+            const days = getWeekDays();
+            const options = days
+                .map(day => `<option value="${day.key}">${day.label} ${day.number}</option>`)
+                .join('');
+            document.getElementById('planDay').innerHTML = options;
+
+            weeklyPlanGrid.innerHTML = days.map(day => {
+                const items = state.weeklyPlan.filter(item => item.dateKey === day.key);
+                return `
+                    <div class="planner-day">
+                        <div class="planner-day-header">
+                            <span class="planner-day-title">${day.label}</span>
+                            <span>${day.number}</span>
+                        </div>
+                        ${items.length ? items.map(item => `
+                            <div class="planner-item">
+                                ${item.title}
+                                <button class="item-action-btn" onclick="deleteWeeklyPlanItem(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `).join('') : '<p class="inline-note">No plans</p>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateFocusBlocksDisplay() {
+            if (state.focusBlocks.length === 0) {
+                focusBlocksList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <p>No focus blocks yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            focusBlocksList.innerHTML = state.focusBlocks.map(block => `
+                <div class="item">
+                    <div class="item-content">
+                        <div class="item-title">${block.label}</div>
+                        <div class="item-meta">
+                            <span>${block.start} - ${block.end}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="item-action-btn" onclick="deleteFocusBlock(${block.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleQueueItem(id) {
+            const item = state.todayQueue.find(entry => entry.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveData();
+                updateTodayQueueDisplay();
+            }
+        }
+
+        function deleteQueueItem(id) {
+            state.todayQueue = state.todayQueue.filter(item => item.id !== id);
+            saveData();
+            updateTodayQueueDisplay();
+        }
+
+        function updateSignalRatio() {
+            // Calculate signal ratio based on completed rocks vs target
+            const today = new Date().toDateString();
+            const todayRocks = state.rocks.filter(rock => rock.date === today);
+            const completedRocks = todayRocks.filter(rock => rock.completed).length;
+            const targetRocks = state.settings.rocksTarget;
+            
+            let ratio = 100;
+            if (targetRocks > 0) {
+                ratio = Math.min(100, Math.round((completedRocks / targetRocks) * 100));
+            }
+            
+            signalRatioEl.textContent = `${ratio}%`;
+            
+            // Update weekly signal ratio
+            document.getElementById('weeklySignalRatio').textContent = `${ratio}%`;
+            document.getElementById('signalRatioBar').style.width = `${ratio}%`;
+        }
+
+        // Make functions available globally for inline event handlers
+        window.toggleRockComplete = toggleRockComplete;
+        window.deleteRock = deleteRock;
+        window.toggleMilestoneComplete = toggleMilestoneComplete;
+        window.deleteMilestone = deleteMilestone;
+        window.toggleTaskComplete = toggleTaskComplete;
+        window.deleteTask = deleteTask;
+        window.deleteWeeklyPlanItem = deleteWeeklyPlanItem;
+        window.toggleQueueItem = toggleQueueItem;
+        window.deleteQueueItem = deleteQueueItem;
+        window.deleteFocusBlock = deleteFocusBlock;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>
